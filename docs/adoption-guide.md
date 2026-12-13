@@ -213,6 +213,7 @@ Project Rules は「Claude Code に正確に伝わる文書」である必要が
 ├── project-rules.md             ← Git 管理推奨
 ├── runs/                        ← Issue / Run 単位
 │   └── issue-123/
+│       ├── state.md             ← Run の状態・待ち事項。止まるたびに上書き（workflow §3.4）
 │       ├── project-context.md
 │       ├── requirements.md
 │       ├── investigation.md

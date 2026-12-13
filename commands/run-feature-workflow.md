@@ -1,6 +1,6 @@
 ---
 description: Issue / 開発依頼を 8 Phase の標準フロー（要件整理 → 調査 → 影響分析 → 計画 → 実装 → テスト → レビュー → リリース確認）で進める
-argument-hint: <Issue URL / 依頼内容> [--start-from <phase>] [--dry]
+argument-hint: <Issue URL / 依頼内容> [--resume <issue-id>] [--start-from <phase>] [--dry]
 ---
 
 # Command: /run-feature-workflow
@@ -85,7 +85,7 @@ argument-hint: <Issue URL / 依頼内容> [--start-from <phase>] [--dry]
 - **外に効果が及ぶ操作は workflow Phase 5 / 7 の Stop Condition が正** — 共有環境での実行、取り返しのつかないリモート操作、外部への投稿、git のローカル状態確認。認証情報（パスワード・API キー・トークン）は会話・コマンド引数・スクショ・Artifacts に出さず、環境変数やファイル経由で渡す
 - **原則α: 主張には根拠の種類を付ける** — 実物で確かめたこと、記述や推測に基づくこと、未導入の提案を区別して書く（確信度は〔確認済み〕〔推定〕〔未検証〕 — 正は `agents/review-gatekeeper.md` の行動原則。ルールや構成を説明する表では、各項目に〔現状〕（導入・運用済みで所在を示せる）か〔提案〕（未導入）を付ける）。コメント・docblock・README は現状の保証ではないので、仕組みは実コード・依存定義・設定・パーミッションで確かめる。実行したことは結果を見てから「完了」と言う。**why**: ラベルのない推測や提案は、読み手には確認済み・導入済みに見える
 - **原則β: 人間の入力は人間が出す** — 人間が出した値（チケット番号・ID・パラメータ）は与えられたとおりに使い、誤りに見えたら確認する。質問には回答だけを返す（実装やリソース作成に進まない）。確認事項を出したら、その回答に依存する選択は回答まで行わず、何を待っているかを番号で示す（番号は会話と成果物で揃える）。**why**: 先回りした選択は後から動かしにくく、人間の判断の機会を黙って奪う
-- **原則γ: 止まるのは人間が要るときだけ** — 止まる理由は、〔事前承認〕・Stop Condition・下記セーフガード・機密情報の検知・質問への回答（原則β）に限る。作業量や区切りのよさでは止まらない。複数タスクを渡されたら、全件終わるかブロックされるまで進め、最後に「タスク / 状態（完了・ブロック・未着手）/ 証拠」の表で返す。**why**: 委任を広げたぶん、止まらないことと、黙って取りこぼさないことの両方が要る
+- **原則γ: 止まるのは人間が要るときだけ** — 止まる理由は、〔事前承認〕・Stop Condition・下記セーフガード・機密情報の検知・質問への回答（原則β）に限る。作業量や区切りのよさでは止まらない。止まるときは `state.md` を書いてセッションを終え、返事を待って監視しない（workflow §3.4）。複数タスクを渡されたら、全件終わるかブロックされるまで進め、最後に「タスク / 状態（完了・ブロック・未着手）/ 証拠」の表で返す。**why**: 委任を広げたぶん、止まらないことと、黙って取りこぼさないことの両方が要る
 - **タスク管理（TaskCreate 等）の粒度は Phase 単位まで**。Phase 内のステップは計画書（Phase 4）と実装ログ（Phase 5）で管理する
 - **ネイティブ実行エンジン（`/goal` / Dynamic Workflows）の併用は任意**。使う場合も〔事前承認〕は越えさせず、ループには回数上限と終了条件を付ける（workflow §1「ネイティブ実行エンジンの併用」、[`docs/native-tooling-integration.md`](../docs/native-tooling-integration.md)）
 
@@ -202,6 +202,7 @@ Issue / Run 単位で1ディレクトリにまとまるため、後から追跡�
 ├── project-rules.md
 ├── runs/
 │   └── {issue-id}/
+│       ├── state.md              ← Run の状態・待ち事項（workflow §3.4）
 │       ├── project-context.md
 │       ├── requirements.md
 │       ├── investigation.md
@@ -219,6 +220,7 @@ Issue / Run 単位で1ディレクトリにまとまるため、後から追跡�
 
 | 成果物 | 生成 Phase | パス例 |
 |---|---|---|
+| Run State | 止まるたび | `.dev-agent-team/logs/state-{issue-id}.md` |
 | Project Context | Phase 0 | `.dev-agent-team/project-context.md` |
 | Requirement Summary | Phase 1 | `.dev-agent-team/requirements/{issue-id}.md` |
 | Investigation Report | Phase 2 | `.dev-agent-team/reports/investigation-{issue-id}.md` |
@@ -234,7 +236,8 @@ Issue / Run 単位で1ディレクトリにまとまるため、後から追跡�
 
 ## オプション
 
-- `--start-from <phase>`: 指定 Phase から開始（例: 既に要件整理済みなら `--start-from 2`）
+- `--resume <issue-id>`: 前回止まったところから再開する。`state.md` の現在の Phase・待ち事項・委任判断を引き継ぐ（workflow §3.4）
+- `--start-from <phase>`: 指定 Phase から開始（例: 既に要件整理済みなら `--start-from 2`）。`state.md` を使わずに途中から始めるときに使う
 - `--stop-after <phase>`: 指定 Phase で停止（例: `--stop-after 4` で計画レビューまで）
 - `--no-artifacts`: 成果物ファイルを書き出さず、ターミナル出力のみ
 - `--dry`: 実装は行わず、Phase 1〜4 と Phase 6（テスト計画）のみ実施
@@ -245,7 +248,7 @@ Issue / Run 単位で1ディレクトリにまとまるため、後から追跡�
 2. **Phase 0 で対象リポジトリの Project Rules / 技術スタック / 禁止事項を読み込む**
 3. Phase 1 から順に、上記 Phase Execution Format に従って実行する
 4. 各 Phase 終了時に Stop Condition を評価し、Pass なら次へ、Fail なら停止する
-5. Human Decision Required がある Phase では、人間の判断を受けるまで停止する
+5. Human Decision Required がある Phase では、`state.md` を書いて停止し、セッションを終える（返事を受けて `--resume` で再開する。workflow §3.4）
 6. 全 Phase 完了後、生成された成果物のリストと、PR / リリースに必要な次アクションを提示する
 
 ## セーフガード

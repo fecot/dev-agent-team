@@ -214,6 +214,7 @@ Phase 3 / 6 / 8 は専用コマンドがなく、`/run-feature-workflow` 経由�
 | [`templates/investigation-report-template.md`](templates/investigation-report-template.md) | Phase 2: 既存コード調査レポートの雛形 |
 | [`templates/implementation-plan-template.md`](templates/implementation-plan-template.md) | Phase 4: 実装計画の雛形（最小変更案 / 標準案 / 案 C を含む構造） |
 | [`templates/pr-description-template.md`](templates/pr-description-template.md) | Phase 7: PR 説明文の雛形 |
+| [`templates/run-state-template.md`](templates/run-state-template.md) | 全 Phase: 止まるたびに書く Run の状態（現在の Phase / 待っているもの / 委任判断）。`--resume` で再開するときに読む |
 
 ## Dynamic Workflows 一覧
 
